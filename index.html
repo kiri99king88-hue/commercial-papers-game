@@ -18,12 +18,13 @@
         <canvas id="titleQueuePreview" width="520" height="84"></canvas>
       </div>
       <div class="title-rules-brief">
-        <div>🟢 <b>الختم الأخضر (موافق):</b> إذا كانت الورقة التجارية مستوفية للشروط القانونية.</div>
-        <div>🔴 <b>الختم الأحمر (مرفوض):</b> إذا احتوت الورقة على مخالفة أو نقص جوهري (شرط، محل غير نقدي، تاريخ وهمي، خلل أهلية، إلخ).</div>
-        <div>📘 <b>دليل القانون:</b> متاح دائماً على مكتبك للتحقق من المواد (٣٩، ٤٠، ٤١، ٤٢، ٨٤، التظهير).</div>
+        <div>🟢 <b>الختم الأخضر (موافق):</b> إذا كانت الورقة التجارية صحيحة وسليمة قانونياً.</div>
+        <div>🔴 <b>الختم الأحمر (مرفوض):</b> إذا كان فيها نقص أو شرط مخالف (وانتبه: بعض المراجعين يتعصبون عند الرفض!).</div>
+        <div>🔦 <b>الضوء الخاص (UV):</b> شغّله لكشف <b>التزوير</b> المخفي في الورقة، ثم اضغط <b>🚔 استدعاء الشرطة</b> لحجز المزوّر!</div>
+        <div>💰 <b>الرشوة والشرف:</b> بعض المزوّرين سيعرضون عليك رشوة؛ قبولها يزيد مالك لكنه <b>يُنقص شرفك</b>!</div>
       </div>
       <div class="title-actions">
-        <button id="btnStartGame" class="px-btn px-btn-green">ابدأ الدوام — اليوم الأول</button>
+        <button id="btnStartGame" class="px-btn px-btn-green">ابدأ الدوام — جولة عشوائية جديدة ▶</button>
         <button id="btnToggleSoundTitle" class="px-btn px-btn-neutral">الصوت: مفعّل 🔊</button>
       </div>
     </div>
@@ -48,29 +49,33 @@
       <div class="sum-stats">
         <div class="stat-row"><span>المراجعون الذين تم إنجازهم:</span><b id="sumProcessed">0</b></div>
         <div class="stat-row"><span>القرارات الصحيحة:</span><b id="sumCorrect" class="txt-green">0</b></div>
+        <div class="stat-row"><span>المزوّرون الذين تم حجزهم:</span><b id="sumArrested" class="txt-cyan">0</b></div>
         <div class="stat-row"><span>الإنذارات (الأخطاء):</span><b id="sumWrong" class="txt-red">0</b></div>
-        <div class="stat-row total-row"><span>الراتب والمكافأة اليومية:</span><b id="sumSalary">0 د.ع</b></div>
+        <div class="stat-row"><span>مستوى الشرف والنزاهة:</span><b id="sumHonor" class="txt-gold">100%</b></div>
+        <div class="stat-row total-row"><span>الرصيد المالي الحالي:</span><b id="sumSalary">0 د.ع</b></div>
       </div>
       <div id="sumMistakesBox" class="sum-mistakes hidden">
-        <h4>مراجعة الأخطاء القانونية اليوم:</h4>
+        <h4>مراجعة الملاحظات والأخطاء القانونية:</h4>
         <ul id="sumMistakesList"></ul>
       </div>
       <div class="title-actions">
         <button id="btnNextDay" class="px-btn px-btn-green">الانتقال إلى اليوم التالي ▶</button>
-        <button id="btnReplayDay" class="px-btn px-btn-neutral">إعادة هذا اليوم ↺</button>
+        <button id="btnReplayDay" class="px-btn px-btn-neutral">جولة عشوائية جديدة ↺</button>
       </div>
     </div>
   </div>
 
-  <!-- MAIN GAME INTERFACE (Papers, Please 3-Zone Layout) -->
+  <!-- MAIN GAME INTERFACE -->
   <div id="gameContainer" class="game-shell">
-    <!-- TOP HUD BAR -->
+    <!-- TOP HUD BAR (WITH "التالي!" RIGHT IN THE FIRST TOP BAR!) -->
     <header class="hud-bar">
       <div class="hud-left">
+        <button id="btnCallNext" class="px-btn px-btn-amber px-btn-sm hud-next-btn">📢 التالي! (استدعاء المراجع)</button>
         <span class="hud-pill hud-day" id="hudDay">اليوم ١</span>
-        <span class="hud-pill" id="hudQueueCount">الطابور: ٦ مراجعين</span>
-        <span class="hud-pill hud-money" id="hudMoney">الراتب: ٠ د.ع</span>
-        <span class="hud-pill hud-strikes" id="hudStrikes">الإنذارات: ٠ / ٣</span>
+        <span class="hud-pill" id="hudQueueCount">الطابور: ٧</span>
+        <span class="hud-pill hud-money" id="hudMoney">المال: ٠ د.ع</span>
+        <span class="hud-pill hud-honor" id="hudHonor">⭐ الشرف: ١٠٠٪</span>
+        <span class="hud-pill hud-strikes" id="hudStrikes">إنذارات: ٠</span>
       </div>
       <div class="hud-right">
         <button id="btnOpenRulebook" class="px-btn px-btn-gold px-btn-sm">📘 دليل القانون</button>
@@ -81,14 +86,14 @@
     <!-- TOP STRIP: LONG ANIMATED QUEUE -->
     <section class="queue-strip">
       <div class="queue-sign">دائرة الأوراق التجارية — شباك رقم ٤</div>
-      <canvas id="queueCanvas" width="1100" height="92"></canvas>
+      <canvas id="queueCanvas" width="1100" height="86"></canvas>
     </section>
 
-    <!-- MAIN WORKSPACE: BOOTH (RIGHT IN RTL) + INSPECTION DESK (LEFT IN RTL) -->
+    <!-- MAIN WORKSPACE -->
     <main class="workspace">
       <!-- BOOTH COLUMN -->
       <section class="booth-panel">
-        <div class="booth-window-frame">
+        <div class="booth-window-frame" id="boothFrame">
           <div class="booth-glass-header">
             <span id="applicantRoleTag">في انتظار المراجع...</span>
             <span id="applicantNumTag">#٠</span>
@@ -99,30 +104,39 @@
               <div class="speech-name" id="speechName"></div>
               <div class="speech-text" id="speechText"></div>
             </div>
-          </div>
-          <div class="booth-shutter" id="boothShutter">
-            <span>الشباك مغلق — اضغط «التالي!» لاستدعاء المراجع</span>
-          </div>
-        </div>
-
-        <!-- APPLICANT ID CARD + INTERCOM -->
-        <div class="booth-controls">
-          <div id="applicantIdCard" class="id-card hidden">
-            <div class="id-head">بطاقة تعريف المراجع</div>
-            <div class="id-grid">
-              <div><span>الاسم:</span> <b id="idName">—</b></div>
-              <div><span>العمر:</span> <b id="idAge">—</b></div>
-              <div><span>الجنسية:</span> <b id="idNat">—</b></div>
-              <div><span>الصفة/الإذن:</span> <b id="idPermit">—</b></div>
+            <!-- POLICE ARREST OVERLAY BANNER -->
+            <div id="policeBanner" class="police-banner hidden">
+              🚔 الشرطة وصلت — تم اقتياد المزوّر إلى الحجز!
             </div>
           </div>
-          <div class="intercom-row">
-            <button id="btnCallNext" class="px-btn px-btn-amber full-btn">📢 التالي! (استدعاء المراجع)</button>
+          <div class="booth-shutter" id="boothShutter">
+            <span>الشباك مغلق — اضغط «📢 التالي!» في الأعلى لاستدعاء المراجع</span>
           </div>
         </div>
 
-        <!-- CITATION PRINTER (Papers, Please style warning slip) -->
-        <div id="citationTray" class="citation-tray">
+        <!-- BRIBE OFFER PANEL (APPEARS WHEN FORGER OFFERS BRIBE) -->
+        <div id="bribePanel" class="bribe-panel hidden">
+          <div class="bribe-head">💰 عرض رشوة سري من المزوّر!</div>
+          <div class="bribe-text" id="bribeText"></div>
+          <div class="bribe-actions">
+            <button id="btnAcceptBribe" class="px-btn px-btn-gold px-btn-sm">💰 قبول الرشوة (-٢٥٪ شرف)</button>
+            <button id="btnRefuseBribe" class="px-btn px-btn-blue px-btn-sm">🛡 رفض الرشوة (+١٠٪ شرف)</button>
+          </div>
+        </div>
+
+        <!-- APPLICANT ID CARD -->
+        <div id="applicantIdCard" class="id-card hidden">
+          <div class="id-head">بطاقة تعريف المراجع</div>
+          <div class="id-grid">
+            <div><span>الاسم:</span> <b id="idName">—</b></div>
+            <div><span>العمر:</span> <b id="idAge">—</b></div>
+            <div><span>الجنسية:</span> <b id="idNat">—</b></div>
+            <div><span>الصفة/الإذن:</span> <b id="idPermit">—</b></div>
+          </div>
+        </div>
+
+        <!-- CITATION PRINTER -->
+        <div class="citation-tray">
           <div class="printer-slot">طابعة إنذارات التفتيش القانوني</div>
           <div id="citationSlip" class="citation-slip hidden">
             <div class="cit-head" id="citHead">إنذار تفتيش — قرار خاطئ!</div>
@@ -133,18 +147,15 @@
 
       <!-- INSPECTION DESK COLUMN -->
       <section class="desk-panel">
-        <!-- SLIDE-OUT STAMP BAR -->
+        <!-- DESK TOOLS & STAMP BAR -->
         <div class="stamp-bar" id="stampBar">
-          <div class="stamp-bar-label">أختام الموظف (اضغط للختم على الورقة):</div>
+          <div class="desk-tools-row">
+            <button id="btnToggleUV" class="stamp-tool stamp-uv" disabled>🔦 الضوء الخاص (UV): مطفأ</button>
+            <button id="btnCallPolice" class="stamp-tool stamp-police" disabled>🚔 الشرطة (حجز المزوّر)</button>
+          </div>
           <div class="stamp-buttons">
-            <button id="btnStampApprove" class="stamp-tool stamp-green" disabled>
-              <span class="stamp-handle"></span>
-              <span class="stamp-pad">✔ ختم أخضر: موافق</span>
-            </button>
-            <button id="btnStampReject" class="stamp-tool stamp-red" disabled>
-              <span class="stamp-handle"></span>
-              <span class="stamp-pad">✖ ختم أحمر: مرفوض</span>
-            </button>
+            <button id="btnStampApprove" class="stamp-tool stamp-green" disabled>✔ ختم أخضر: موافق</button>
+            <button id="btnStampReject" class="stamp-tool stamp-red" disabled>✖ ختم أحمر: مرفوض</button>
           </div>
         </div>
 
@@ -152,12 +163,19 @@
         <div class="desk-surface" id="deskSurface">
           <div id="deskEmptyHint" class="desk-empty-hint">
             <div class="hint-icon">📄</div>
-            <div>اضغط على <b>«التالي!»</b> لاستدعاء المراجع القادم من الطابور، ثم افحص الورقة التجارية بدقة قبل وضع الختم الأخضر أو الأحمر.</div>
+            <div>اضغط على <b>«📢 التالي!»</b> في الشريط العلوي لاستدعاء المراجع، ثم افحص الورقة وجرّب <b>🔦 الضوء الخاص (UV)</b> لاكتشاف التزوير قبل الختم!</div>
           </div>
 
           <!-- THE COMMERCIAL PAPER DOCUMENT -->
           <div id="paperDoc" class="commercial-paper hidden">
             <div class="paper-watermark">جمهورية العراق • قانون التجارة رقم ٣٠ لسنة ١٩٨٤</div>
+
+            <!-- UV SECURITY LAYER (VISIBLE ONLY WHEN UV LIGHT IS ON!) -->
+            <div id="uvLayer" class="uv-layer hidden">
+              <div id="uvStatusBadge" class="uv-badge"></div>
+              <div id="uvDetailText" class="uv-detail"></div>
+            </div>
+
             <div class="paper-top-meta">
               <div class="paper-type-badge" id="docTypeBadge">حوالة تجارية</div>
               <div class="paper-place-date" id="docPlaceDate"></div>
@@ -167,7 +185,7 @@
               </div>
             </div>
 
-            <div class="paper-field-row" id="rowDrawee">
+            <div class="paper-field-row">
               <span class="pf-label">المسحوب عليه:</span>
               <span class="pf-val" id="docDrawee"></span>
             </div>
@@ -175,25 +193,12 @@
             <div class="paper-main-body" id="docBodyText"></div>
 
             <div class="paper-details-grid">
-              <div class="pd-item">
-                <span class="pf-label">المستفيد:</span>
-                <span class="pf-val" id="docBeneficiary"></span>
-              </div>
-              <div class="pd-item">
-                <span class="pf-label">ميعاد الاستحقاق:</span>
-                <span class="pf-val" id="docMaturity"></span>
-              </div>
-              <div class="pd-item">
-                <span class="pf-label">مكان الأداء:</span>
-                <span class="pf-val" id="docPayPlace"></span>
-              </div>
-              <div class="pd-item">
-                <span class="pf-label">بيانات إضافية / فائدة:</span>
-                <span class="pf-val" id="docExtra"></span>
-              </div>
+              <div class="pd-item"><span class="pf-label">المستفيد:</span><span class="pf-val" id="docBeneficiary"></span></div>
+              <div class="pd-item"><span class="pf-label">ميعاد الاستحقاق:</span><span class="pf-val" id="docMaturity"></span></div>
+              <div class="pd-item"><span class="pf-label">مكان الأداء:</span><span class="pf-val" id="docPayPlace"></span></div>
+              <div class="pd-item"><span class="pf-label">بيانات إضافية:</span><span class="pf-val" id="docExtra"></span></div>
             </div>
 
-            <!-- OPTIONAL ENDORSEMENT STRIP (ظهر الورقة) -->
             <div id="docEndorsementBox" class="paper-endorsement hidden">
               <div class="end-title">📝 ظهر الورقة (التظهير):</div>
               <div class="end-text" id="docEndorsementText"></div>
@@ -207,11 +212,10 @@
               </div>
             </div>
 
-            <!-- PHYSICAL STAMP IMPRESSION OVERLAY -->
             <div id="stampImpression" class="stamp-impression hidden"></div>
           </div>
 
-          <!-- FEEDBACK BAR AFTER STAMPING -->
+          <!-- FEEDBACK BAR AFTER DECISION -->
           <div id="decisionBanner" class="decision-banner hidden">
             <div id="decisionBannerTitle" class="db-title"></div>
             <div id="decisionBannerReason" class="db-reason"></div>
@@ -226,38 +230,35 @@
   <div id="rulebookModal" class="overlay-screen hidden">
     <div class="rulebook-card pixel-box">
       <div class="rb-header">
-        <h2>📘 دليل فحص الأوراق التجارية (قانون التجارة العراقي رقم ٣٠ لسنة ١٩٨٤)</h2>
+        <h2>📘 دليل فحص الأوراق التجارية وكشف التزوير</h2>
         <button id="btnCloseRulebook" class="px-btn px-btn-red px-btn-sm">إغلاق ✖</button>
       </div>
       <div class="rb-grid">
         <div class="rb-sec">
           <h3>١. الشروط الأساسية (م ٣٩ و ٤٠)</h3>
           <ul>
-            <li><b>لفظ الورقة:</b> يجب ذكر لفظ «حوالة تجارية» أو «سفتجة» في المتن وبنفس لغة الورقة (يجوز بلغة أجنبية مثل Bill of Exchange). عبارة «ورقة تجارية» فقط تبطلها.</li>
-            <li><b>أمر غير معلق على شرط:</b> أي شرط (واقف، فاسخ، احتمالي مثل «إذا نجح...») يُبطل الورقة.</li>
-            <li><b>المحل نقود فقط:</b> يجب أن يكون مبلغاً معيناً من النقود (وليس بضاعة مثل «٢٠ طن حنطة»).</li>
-            <li><b>التوقيع (قانون الإثبات ١٠٧ لسنة ١٩٧٩):</b> يجوز فقط بالإمضاء الكتابي أو بصمة إبهام اليد اليسرى. <b>الختم الشخصي وحده غير جائز</b>.</li>
+            <li><b>لفظ الورقة:</b> يجب ذكر لفظ «حوالة تجارية» أو «سفتجة» في المتن وبنفس لغة الورقة (يجوز Bill of Exchange). عبارة «ورقة تجارية» فقط تبطلها.</li>
+            <li><b>أمر غير معلق على شرط:</b> أي شرط يُبطل الورقة.</li>
+            <li><b>المحل نقود فقط:</b> مبلغ معين من النقود حصراً (لا حنطة ولا بضائع).</li>
+            <li><b>التوقيع:</b> إمضاء كتابي أو بصمة إبهام اليد اليسرى. <b>الختم الشخصي وحده غير جائز</b>.</li>
           </ul>
         </div>
         <div class="rb-sec">
-          <h3>٢. الأهلية والمواعيد وتعدد الأشخاص</h3>
+          <h3>٢. الأهلية والمواعيد والتعدد</h3>
           <ul>
-            <li><b>العراقي:</b> كامل الأهلية بإتمام <b>١٨ سنة</b>، أو <b>١٥ سنة</b> بشرط إذن الولي وترخيص المحكمة.</li>
-            <li><b>الأجنبي:</b> إذا بلغ ١٨ سنة يُعد كامل الأهلية في العراق حتى لو كان قانونه يشترط ٢١ سنة (حماية لحقوق العراقي).</li>
-            <li><b>تعدد المسحوب عليه:</b> يجوز بـ <b>(و) العطف</b> فقط؛ استخدام <b>(أو) التخييرية يبطل السفتجة</b>.</li>
-            <li><b>تعدد المستفيدين:</b> يجوز بـ (و) ويجوز بـ (أو) التخييرية.</li>
-            <li><b>تاريخ الإنشاء والاستحقاق:</b> يجب أن يكون حقيقياً لا وهمياً (مثل ٣٠ شباط) وموعد الاستحقاق واحداً لا متعدداً.</li>
+            <li><b>العراقي:</b> كامل الأهلية بإتمام ١٨ سنة، أو ١٥ سنة بإذن الولي وترخيص المحكمة.</li>
+            <li><b>الأجنبي:</b> إذا بلغ ١٨ سنة يُعد كامل الأهلية في العراق حتى لو قانونه يشترط ٢١ سنة.</li>
+            <li><b>تعدد المسحوب عليه:</b> يجوز بـ (و) فقط؛ (أو) تبطل السفتجة. أما المستفيد فيجوز بـ (و) وبـ (أو).</li>
+            <li><b>التواريخ:</b> تاريخ الإنشاء حقيقي (لا ٣٠ شباط) وميعاد الاستحقاق واحد لا متعدد.</li>
           </ul>
         </div>
         <div class="rb-sec">
-          <h3>٣. حالات صحيحة مهمّة (م ٤١، ٤٢، التظهير)</h3>
+          <h3>٣. التزوير والضوء الخاص (UV) والحالات الخاصة</h3>
           <ul>
-            <li><b>خلو ميعاد الاستحقاق (م ٤١):</b> لا يُبطل الحوالة؛ بل تُعتبر مستحقة الأداء لدى الاطلاع!</li>
-            <li><b>سحب السفتجة على الساحب نفسه (م ٤٢ ف٢):</b> جائز (مثل مؤسسة تسحب على أحد فروعها).</li>
-            <li><b>المستفيد لحاملها عند الإنشاء:</b> غير جائز في الحوالة (الحوالة ورقة اسمية عند الإنشاء).</li>
-            <li><b>التظهير الشرطي:</b> يصح التظهير ويُلغى الشرط وكأن لم يكن!</li>
-            <li><b>التظهير الجزئي:</b> باطل بحكم القانون (أما التظهير بالمتبقي بعد قبض جزء فصحيح).</li>
-            <li><b>شرط الفائدة:</b> يُمنع إلا في الحوالة المستحقة لدى الاطلاع أو بعد مدة من الاطلاع.</li>
+            <li><b>كشف التزوير (🔦 UV):</b> شغّل الضوء الخاص دائماً لفحص العلامة الأمنية! إذا ظهر تحذير تزوير، اضغط <b>🚔 الشرطة (حجز المزوّر)</b>!</li>
+            <li><b>الرشوة والشرف:</b> قد يعرض المزوّر رشوة عند كشفه؛ رفضها يرفع شرفك، وقبولها ينقص شرفك ٢٥٪.</li>
+            <li><b>م ٤١ و ٤٢:</b> خلو ميعاد الاستحقاق يجعلها لدى الاطلاع (صحيحة)، وسحب السفتجة على الساحب/الفرع جائز.</li>
+            <li><b>التظهير:</b> الجزئي باطل، والشرطي يصح التظهير ويُلغى الشرط!</li>
           </ul>
         </div>
       </div>
