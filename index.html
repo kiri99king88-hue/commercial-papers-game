@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E211E" />
+  <title>أوراقك من فضلك! — دائرة الأوراق التجارية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- START SCREEN -->
+  <div id="titleScreen" class="overlay-screen">
+    <div class="title-card pixel-box">
+      <div class="title-emblem">◆ دائرة تسجيل وفحص الأوراق التجارية — بغداد ◆</div>
+      <h1 class="game-logo">أوراقك من فضلك!</h1>
+      <p class="game-subtitle">محاكاة موظف الأوراق التجارية • قانون التجارة العراقي رقم ٣٠ لسنة ١٩٨٤</p>
+      <div class="title-preview-strip">
+        <canvas id="titleQueuePreview" width="520" height="84"></canvas>
+      </div>
+      <div class="title-rules-brief">
+        <div>🟢 <b>الختم الأخضر (موافق):</b> إذا كانت الورقة التجارية مستوفية للشروط القانونية.</div>
+        <div>🔴 <b>الختم الأحمر (مرفوض):</b> إذا احتوت الورقة على مخالفة أو نقص جوهري (شرط، محل غير نقدي، تاريخ وهمي، خلل أهلية، إلخ).</div>
+        <div>📘 <b>دليل القانون:</b> متاح دائماً على مكتبك للتحقق من المواد (٣٩، ٤٠، ٤١، ٤٢، ٨٤، التظهير).</div>
+      </div>
+      <div class="title-actions">
+        <button id="btnStartGame" class="px-btn px-btn-green">ابدأ الدوام — اليوم الأول</button>
+        <button id="btnToggleSoundTitle" class="px-btn px-btn-neutral">الصوت: مفعّل 🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY BRIEFING SCREEN -->
+  <div id="briefingScreen" class="overlay-screen hidden">
+    <div class="briefing-card pixel-box">
+      <div class="brief-badge" id="briefDayBadge">اليوم ١</div>
+      <h2 id="briefTitle">توجيهات الدوام اليومي</h2>
+      <p id="briefSubtitle" class="brief-sub"></p>
+      <ul id="briefRulesList" class="brief-list"></ul>
+      <button id="btnStartDay" class="px-btn px-btn-green">افتح الشباك وابدأ العمل ▶</button>
+    </div>
+  </div>
+
+  <!-- END OF DAY SCREEN -->
+  <div id="summaryScreen" class="overlay-screen hidden">
+    <div class="briefing-card pixel-box">
+      <div class="brief-badge" id="sumDayBadge">نهاية اليوم ١</div>
+      <h2 id="sumTitle">تقرير الدوام اليومي</h2>
+      <div class="sum-stats">
+        <div class="stat-row"><span>المراجعون الذين تم إنجازهم:</span><b id="sumProcessed">0</b></div>
+        <div class="stat-row"><span>القرارات الصحيحة:</span><b id="sumCorrect" class="txt-green">0</b></div>
+        <div class="stat-row"><span>الإنذارات (الأخطاء):</span><b id="sumWrong" class="txt-red">0</b></div>
+        <div class="stat-row total-row"><span>الراتب والمكافأة اليومية:</span><b id="sumSalary">0 د.ع</b></div>
+      </div>
+      <div id="sumMistakesBox" class="sum-mistakes hidden">
+        <h4>مراجعة الأخطاء القانونية اليوم:</h4>
+        <ul id="sumMistakesList"></ul>
+      </div>
+      <div class="title-actions">
+        <button id="btnNextDay" class="px-btn px-btn-green">الانتقال إلى اليوم التالي ▶</button>
+        <button id="btnReplayDay" class="px-btn px-btn-neutral">إعادة هذا اليوم ↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GAME INTERFACE (Papers, Please 3-Zone Layout) -->
+  <div id="gameContainer" class="game-shell">
+    <!-- TOP HUD BAR -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <span class="hud-pill hud-day" id="hudDay">اليوم ١</span>
+        <span class="hud-pill" id="hudQueueCount">الطابور: ٦ مراجعين</span>
+        <span class="hud-pill hud-money" id="hudMoney">الراتب: ٠ د.ع</span>
+        <span class="hud-pill hud-strikes" id="hudStrikes">الإنذارات: ٠ / ٣</span>
+      </div>
+      <div class="hud-right">
+        <button id="btnOpenRulebook" class="px-btn px-btn-gold px-btn-sm">📘 دليل القانون</button>
+        <button id="btnToggleSound" class="px-btn px-btn-neutral px-btn-sm">🔊</button>
+      </div>
+    </header>
+
+    <!-- TOP STRIP: LONG ANIMATED QUEUE -->
+    <section class="queue-strip">
+      <div class="queue-sign">دائرة الأوراق التجارية — شباك رقم ٤</div>
+      <canvas id="queueCanvas" width="1100" height="92"></canvas>
+    </section>
+
+    <!-- MAIN WORKSPACE: BOOTH (RIGHT IN RTL) + INSPECTION DESK (LEFT IN RTL) -->
+    <main class="workspace">
+      <!-- BOOTH COLUMN -->
+      <section class="booth-panel">
+        <div class="booth-window-frame">
+          <div class="booth-glass-header">
+            <span id="applicantRoleTag">في انتظار المراجع...</span>
+            <span id="applicantNumTag">#٠</span>
+          </div>
+          <div class="booth-stage">
+            <canvas id="portraitCanvas" width="240" height="220"></canvas>
+            <div id="speechBubble" class="speech-bubble hidden">
+              <div class="speech-name" id="speechName"></div>
+              <div class="speech-text" id="speechText"></div>
+            </div>
+          </div>
+          <div class="booth-shutter" id="boothShutter">
+            <span>الشباك مغلق — اضغط «التالي!» لاستدعاء المراجع</span>
+          </div>
+        </div>
+
+        <!-- APPLICANT ID CARD + INTERCOM -->
+        <div class="booth-controls">
+          <div id="applicantIdCard" class="id-card hidden">
+            <div class="id-head">بطاقة تعريف المراجع</div>
+            <div class="id-grid">
+              <div><span>الاسم:</span> <b id="idName">—</b></div>
+              <div><span>العمر:</span> <b id="idAge">—</b></div>
+              <div><span>الجنسية:</span> <b id="idNat">—</b></div>
+              <div><span>الصفة/الإذن:</span> <b id="idPermit">—</b></div>
+            </div>
+          </div>
+          <div class="intercom-row">
+            <button id="btnCallNext" class="px-btn px-btn-amber full-btn">📢 التالي! (استدعاء المراجع)</button>
+          </div>
+        </div>
+
+        <!-- CITATION PRINTER (Papers, Please style warning slip) -->
+        <div id="citationTray" class="citation-tray">
+          <div class="printer-slot">طابعة إنذارات التفتيش القانوني</div>
+          <div id="citationSlip" class="citation-slip hidden">
+            <div class="cit-head" id="citHead">إنذار تفتيش — قرار خاطئ!</div>
+            <div class="cit-body" id="citBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSPECTION DESK COLUMN -->
+      <section class="desk-panel">
+        <!-- SLIDE-OUT STAMP BAR -->
+        <div class="stamp-bar" id="stampBar">
+          <div class="stamp-bar-label">أختام الموظف (اضغط للختم على الورقة):</div>
+          <div class="stamp-buttons">
+            <button id="btnStampApprove" class="stamp-tool stamp-green" disabled>
+              <span class="stamp-handle"></span>
+              <span class="stamp-pad">✔ ختم أخضر: موافق</span>
+            </button>
+            <button id="btnStampReject" class="stamp-tool stamp-red" disabled>
+              <span class="stamp-handle"></span>
+              <span class="stamp-pad">✖ ختم أحمر: مرفوض</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DESK SURFACE WITH COMMERCIAL PAPER -->
+        <div class="desk-surface" id="deskSurface">
+          <div id="deskEmptyHint" class="desk-empty-hint">
+            <div class="hint-icon">📄</div>
+            <div>اضغط على <b>«التالي!»</b> لاستدعاء المراجع القادم من الطابور، ثم افحص الورقة التجارية بدقة قبل وضع الختم الأخضر أو الأحمر.</div>
+          </div>
+
+          <!-- THE COMMERCIAL PAPER DOCUMENT -->
+          <div id="paperDoc" class="commercial-paper hidden">
+            <div class="paper-watermark">جمهورية العراق • قانون التجارة رقم ٣٠ لسنة ١٩٨٤</div>
+            <div class="paper-top-meta">
+              <div class="paper-type-badge" id="docTypeBadge">حوالة تجارية</div>
+              <div class="paper-place-date" id="docPlaceDate"></div>
+              <div class="paper-amount-box">
+                <div class="amt-words" id="docAmtWords"></div>
+                <div class="amt-num" id="docAmtNum"></div>
+              </div>
+            </div>
+
+            <div class="paper-field-row" id="rowDrawee">
+              <span class="pf-label">المسحوب عليه:</span>
+              <span class="pf-val" id="docDrawee"></span>
+            </div>
+
+            <div class="paper-main-body" id="docBodyText"></div>
+
+            <div class="paper-details-grid">
+              <div class="pd-item">
+                <span class="pf-label">المستفيد:</span>
+                <span class="pf-val" id="docBeneficiary"></span>
+              </div>
+              <div class="pd-item">
+                <span class="pf-label">ميعاد الاستحقاق:</span>
+                <span class="pf-val" id="docMaturity"></span>
+              </div>
+              <div class="pd-item">
+                <span class="pf-label">مكان الأداء:</span>
+                <span class="pf-val" id="docPayPlace"></span>
+              </div>
+              <div class="pd-item">
+                <span class="pf-label">بيانات إضافية / فائدة:</span>
+                <span class="pf-val" id="docExtra"></span>
+              </div>
+            </div>
+
+            <!-- OPTIONAL ENDORSEMENT STRIP (ظهر الورقة) -->
+            <div id="docEndorsementBox" class="paper-endorsement hidden">
+              <div class="end-title">📝 ظهر الورقة (التظهير):</div>
+              <div class="end-text" id="docEndorsementText"></div>
+            </div>
+
+            <div class="paper-sig-row">
+              <div class="sig-box">
+                <div class="sig-title" id="docSigLabel">توقيع الساحب:</div>
+                <div class="sig-val" id="docSigVal"></div>
+                <div class="sig-method" id="docSigMethod"></div>
+              </div>
+            </div>
+
+            <!-- PHYSICAL STAMP IMPRESSION OVERLAY -->
+            <div id="stampImpression" class="stamp-impression hidden"></div>
+          </div>
+
+          <!-- FEEDBACK BAR AFTER STAMPING -->
+          <div id="decisionBanner" class="decision-banner hidden">
+            <div id="decisionBannerTitle" class="db-title"></div>
+            <div id="decisionBannerReason" class="db-reason"></div>
+            <button id="btnHandBack" class="px-btn px-btn-amber px-btn-sm">إرجاع الورقة واستدعاء التالي ▶</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LAW RULEBOOK MODAL -->
+  <div id="rulebookModal" class="overlay-screen hidden">
+    <div class="rulebook-card pixel-box">
+      <div class="rb-header">
+        <h2>📘 دليل فحص الأوراق التجارية (قانون التجارة العراقي رقم ٣٠ لسنة ١٩٨٤)</h2>
+        <button id="btnCloseRulebook" class="px-btn px-btn-red px-btn-sm">إغلاق ✖</button>
+      </div>
+      <div class="rb-grid">
+        <div class="rb-sec">
+          <h3>١. الشروط الأساسية (م ٣٩ و ٤٠)</h3>
+          <ul>
+            <li><b>لفظ الورقة:</b> يجب ذكر لفظ «حوالة تجارية» أو «سفتجة» في المتن وبنفس لغة الورقة (يجوز بلغة أجنبية مثل Bill of Exchange). عبارة «ورقة تجارية» فقط تبطلها.</li>
+            <li><b>أمر غير معلق على شرط:</b> أي شرط (واقف، فاسخ، احتمالي مثل «إذا نجح...») يُبطل الورقة.</li>
+            <li><b>المحل نقود فقط:</b> يجب أن يكون مبلغاً معيناً من النقود (وليس بضاعة مثل «٢٠ طن حنطة»).</li>
+            <li><b>التوقيع (قانون الإثبات ١٠٧ لسنة ١٩٧٩):</b> يجوز فقط بالإمضاء الكتابي أو بصمة إبهام اليد اليسرى. <b>الختم الشخصي وحده غير جائز</b>.</li>
+          </ul>
+        </div>
+        <div class="rb-sec">
+          <h3>٢. الأهلية والمواعيد وتعدد الأشخاص</h3>
+          <ul>
+            <li><b>العراقي:</b> كامل الأهلية بإتمام <b>١٨ سنة</b>، أو <b>١٥ سنة</b> بشرط إذن الولي وترخيص المحكمة.</li>
+            <li><b>الأجنبي:</b> إذا بلغ ١٨ سنة يُعد كامل الأهلية في العراق حتى لو كان قانونه يشترط ٢١ سنة (حماية لحقوق العراقي).</li>
+            <li><b>تعدد المسحوب عليه:</b> يجوز بـ <b>(و) العطف</b> فقط؛ استخدام <b>(أو) التخييرية يبطل السفتجة</b>.</li>
+            <li><b>تعدد المستفيدين:</b> يجوز بـ (و) ويجوز بـ (أو) التخييرية.</li>
+            <li><b>تاريخ الإنشاء والاستحقاق:</b> يجب أن يكون حقيقياً لا وهمياً (مثل ٣٠ شباط) وموعد الاستحقاق واحداً لا متعدداً.</li>
+          </ul>
+        </div>
+        <div class="rb-sec">
+          <h3>٣. حالات صحيحة مهمّة (م ٤١، ٤٢، التظهير)</h3>
+          <ul>
+            <li><b>خلو ميعاد الاستحقاق (م ٤١):</b> لا يُبطل الحوالة؛ بل تُعتبر مستحقة الأداء لدى الاطلاع!</li>
+            <li><b>سحب السفتجة على الساحب نفسه (م ٤٢ ف٢):</b> جائز (مثل مؤسسة تسحب على أحد فروعها).</li>
+            <li><b>المستفيد لحاملها عند الإنشاء:</b> غير جائز في الحوالة (الحوالة ورقة اسمية عند الإنشاء).</li>
+            <li><b>التظهير الشرطي:</b> يصح التظهير ويُلغى الشرط وكأن لم يكن!</li>
+            <li><b>التظهير الجزئي:</b> باطل بحكم القانون (أما التظهير بالمتبقي بعد قبض جزء فصحيح).</li>
+            <li><b>شرط الفائدة:</b> يُمنع إلا في الحوالة المستحقة لدى الاطلاع أو بعد مدة من الاطلاع.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="cases.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
